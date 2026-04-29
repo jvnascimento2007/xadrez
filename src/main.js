@@ -1,4 +1,5 @@
 import './style/style.css'
+import './style/tablet-768px.css'
 
 // código svg de cada peça
 import {king, queen, bishop, knight, rook, pawn} from './pieces'

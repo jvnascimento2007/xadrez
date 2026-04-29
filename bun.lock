@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "chadrez",
+      "name": "xadrez",
       "devDependencies": {
         "vite": "^8.0.10",
       },
