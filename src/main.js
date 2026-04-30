@@ -32,11 +32,11 @@ var dragOverCell
 // inicia o jogo
 function init() {
 
-    changeTurn()
-
     createBoard(board)
-
+    
     loadAllCells()
+    
+    changeTurn()
 
 }
 
@@ -46,6 +46,8 @@ function changeTurn() {
     turn = (turn == 'Brancas') ? 'Pretas' : 'Brancas'
 
     turnSpan.innerHTML = turn
+
+    turn == 'Brancas' ? reverseIds() : revertIds()
 }
 
 // cria o tabuleiro
@@ -137,8 +139,64 @@ function cellDragDrop(event) {
 
     event.stopPropagation()
 
-    event.target.appendChild(draggedPiece)
+    // diz a classe de quem é o turno e o oponente
+    const turnClass = (turn == 'Brancas') ? 'white' : 'black'
+    const opponentClass = (turnClass == 'white') ? 'black' : 'white'
 
+    // diz se o turno condiz com a jogada
+    const correctTurn = draggedPiece.firstChild.classList.contains(turnClass)
+    
+    // diz se o movimento é uma tomada de peça
+    const taken = event.target.classList.contains('piece')
+    // diz se a peça tomada é do oponente
+    const takenByOpponent = event.target.firstChild?.classList.contains(opponentClass)
+
+    // se o turno estiver certo
+    if(correctTurn) {
+
+        // se for tomada de uma peça que não é do oponente
+        if(taken && !takenByOpponent) return // faça nada
+
+        // se for tomada de peça de um oponente
+        if(taken && takenByOpponent) {
+
+            // pega a célula onde está a peça
+            const cell = event.target.parentNode
+            cell.appendChild(draggedPiece) // adiciona a peça jogada
+
+            event.target.remove() // remove a peça do oponente
+
+        }
+
+        // se for uma simples mudança de posição
+        if(!taken) {
+            // adicione a peça na posição 
+            event.target.appendChild(draggedPiece)
+
+        }
+
+        changeTurn() // muda o turno
+    
+    }
+
+}
+
+// inverte os ids das células
+function reverseIds() {
+    Array.from(allCells).forEach((cell, index) => {
+
+        cell.setAttribute('cell-id', (8*8 - 1) - index)
+
+    })
+}
+
+// reverte os ids das células
+function revertIds() {
+    Array.from(allCells).forEach((cell, index) => {
+
+        cell.setAttribute('cell-id', index)
+
+    })
 }
 
 // chama o ponto de partida
