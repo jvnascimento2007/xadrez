@@ -23,12 +23,20 @@ var board = [
 // diz de quem é a vez
 var turn = 'Pretas'
 
+var allCells
+
+var dragStartCell
+var draggedPiece
+var dragOverCell
+
 // inicia o jogo
 function init() {
 
     changeTurn()
 
     createBoard(board)
+
+    loadAllCells()
 
 }
 
@@ -47,6 +55,7 @@ function createBoard(board) {
         // cria o elemento da célula de um espaço
         const cell = document.createElement('div')
         cell.classList.add('cell') // classe da célula
+        cell.setAttribute('cell-id', i)
 
         // calcula se a linha é impar ou par
         const row = Math.floor((63 - i) / 8) + 1
@@ -63,10 +72,10 @@ function createBoard(board) {
         if(board[i] != '') {
 
             // cria elemento da peça
-            const piece = document.createElement('div')
-            piece.innerHTML = board[i] // insere código svg no html
-            
-            piece.classList.add('piece') // adiciona classe de peça
+            cell.innerHTML = board[i]
+            const piece = cell.firstChild // pega o elemento da peça que foi criada
+
+            piece.setAttribute('draggable', true) // habilita eventos de pegar e soltar
             
             // se uma das primeiras peças, adiciona classe das pretas
             if(i < 16) {
@@ -85,6 +94,50 @@ function createBoard(board) {
         chessBoard.appendChild(cell)
 
     }
+
+}
+
+// carrega todas as célula do tabuleiro e adiciona os event handlers
+function loadAllCells() {
+    
+    allCells = document.getElementsByClassName('cell') // carrega todos elementos .cell em allCells
+
+    Array.from(allCells).forEach((cell) => {
+
+        cell.addEventListener('dragstart', cellDragStart) // event handler de inicio do drag and drop
+        cell.addEventListener('dragover', cellDragOver) // event handler de quando algo é arrastado pra célula
+        cell.addEventListener('drop', cellDragDrop)
+
+    })
+
+
+}
+
+// event handler dragstart de uma célula
+function cellDragStart(event) {
+
+    const piece = event.target // diz qual é a peça que ativou o evento
+
+    dragStartCell = piece.parentNode // salva a posição inicial da peça
+    draggedPiece = piece // salva qual é a peça
+
+}
+
+// event handler dragover de uma célula
+function cellDragOver(event) {
+
+    event.preventDefault()
+
+    dragOverCell = event.target
+
+}
+
+// event handler drop de uma célula
+function cellDragDrop(event) {
+
+    event.stopPropagation()
+
+    event.target.appendChild(draggedPiece)
 
 }
 
