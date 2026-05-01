@@ -130,8 +130,6 @@ function cellDragOver(event) {
 
     event.preventDefault()
 
-    dragOverCell = event.target
-
 }
 
 // event handler drop de uma célula
@@ -145,14 +143,17 @@ function cellDragDrop(event) {
 
     // diz se o turno condiz com a jogada
     const correctTurn = draggedPiece.firstChild.classList.contains(turnClass)
-    
+
+    // diz se a jogada é válida
+    const valid = checkValid(event.target)
+
     // diz se o movimento é uma tomada de peça
     const taken = event.target.classList.contains('piece')
     // diz se a peça tomada é do oponente
     const takenByOpponent = event.target.firstChild?.classList.contains(opponentClass)
 
     // se o turno estiver certo
-    if(correctTurn) {
+    if(correctTurn && valid) {
 
         // se for tomada de uma peça que não é do oponente
         if(taken && !takenByOpponent) return // faça nada
@@ -178,6 +179,55 @@ function cellDragDrop(event) {
         changeTurn() // muda o turno
     
     }
+
+}
+
+// verifica se a jogada em uma posição é válida
+function checkValid(target) {
+
+    // as três variaveis necessarias para calcular a validez de uma jogada
+    const start = Number(dragStartCell.getAttribute('cell-id'))
+    const end = Number(target.getAttribute('cell-id') || target.parentNode.getAttribute('cell-id'))
+    const piece = draggedPiece.id
+
+    // seleciona as regras de acordo com a peça
+    switch(piece) {
+        // as regras do peão
+        case "pawn": {
+
+            // diz quais são as posições iniciais dos peões
+            const startPositions = [8,9,10,11,12,13,14,15]
+
+            // se começa em uma posição inicial e a jogada é para duas casas a frente
+            if(startPositions.includes(start) && (start + 16) == end) {
+                return true
+            }
+
+            // se for uma jogada de tomada de peça
+            const endHasPiece = document.querySelector(`[cell-id="${end}"]`).firstChild?.classList.contains('piece')
+
+            // se a jogada é para uma casa a frente e não é tomada de peça
+            if((start + 8) == end && !endHasPiece) {
+                return true
+            }
+
+            if(endHasPiece) {
+                // se a posição final for a diagonal esquerda
+                if((start + 8) - 1 == end) {
+                    return true
+                } // se a posição final for a diagonal direita
+                if((start + 8) + 1 == end) {
+                    return true
+                }
+            }
+
+            break
+
+        }
+
+    }
+
+    return false
 
 }
 
