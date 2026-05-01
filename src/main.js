@@ -246,6 +246,57 @@ function checkValid(target) {
             break
 
         }
+        case "bishop": { // regras de movimento do bispo
+
+            // movimentos diagonais de uma casa
+            if((start + 8) + 1 == end || (start + 8) - 1 == end) {
+                return true
+            }
+            if((start - 8) + 1 == end || (start - 8) - 1 == end) {
+                return true
+            }
+
+            // movimentos diagonais de duas casas ou mais
+            for(var i = 2; i <= 8; i++) {
+                // movimentos para frente diagonal
+                if((start + 8 * i) + i == end) {
+                    for(var j = 1; j < i; j++) {
+                        if(document.querySelector(`[cell-id="${(start + 8 * j) + j}"]`)?.firstChild) {
+                           return false 
+                        }
+                    }
+                    return true
+                }
+                if((start + 8 * i) - i == end) {
+                    for(var j = 1; j < i; j++) {
+                        if(document.querySelector(`[cell-id="${(start + 8 * j) - j}"]`)?.firstChild) {
+                           return false
+                        }
+                    }
+                    return true
+                }
+                // movimentos para trás diagonal
+                if((start - 8 * i) + i == end) {
+                    for(var j = 1; j < i; j++) {
+                        if(document.querySelector(`[cell-id="${(start - 8 * j) + j}"]`)?.firstChild) {
+                           return false
+                        }
+                    }
+                    return true
+                }
+                if((start - 8 * i) - i == end) {
+                    for(var j = 1; j < i; j++) {
+                        if(document.querySelector(`[cell-id="${(start - 8 * j) - j}"]`)?.firstChild) {
+                           return false
+                        }
+                    }
+                    return true
+                }
+            }
+
+        }
+
+        break
 
     }
 
