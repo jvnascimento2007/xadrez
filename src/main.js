@@ -224,6 +224,28 @@ function checkValid(target) {
             break
 
         }
+        case "knight": { // regras de movimento do cavalo
+            
+            // movimento para frente
+            if((start + 16) + 1 == end || (start + 16) - 1 == end) {
+                return true
+            }
+            // movimento para trás
+            if((start - 16) + 1 == end || (start - 16) - 1 == end) {
+                return true
+            }
+            // movimento para esquerda
+            if((start + 8) + 2 == end || (start - 8) + 2 == end) {
+                return true
+            }
+            // movimento para direita
+            if((start + 8) - 2 == end || (start - 8) - 2 == end) {
+                return true
+            }
+
+            break
+
+        }
 
     }
 
