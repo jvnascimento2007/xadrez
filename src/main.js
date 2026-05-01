@@ -294,9 +294,60 @@ function checkValid(target) {
                 }
             }
 
-        }
+            break
 
-        break
+        }
+        case "rook": { // regras de movimento da torre
+
+            // movimentos simples de uma só casa
+            if((start + 1) == end || (start - 1) == end) {
+                return true
+            }
+            if((start + 8) == end || (start - 8) == end) {
+                return true
+            }
+
+            // movimentos de duas casa
+            for(var i = 2; i <= 8; i++) {
+                // movimentos para os lados
+                if((start + i) == end) {
+                    for(var j = 1; j < i; j++) {
+                        if(document.querySelector(`[cell-id="${(start + j)}"]`)?.firstChild) {
+                           return false
+                        }
+                    }
+                    return true
+                }
+                if((start - i) == end) {
+                    for(var j = 1; j < i; j++) {
+                        if(document.querySelector(`[cell-id="${(start - j)}"]`)?.firstChild) {
+                           return false
+                        }
+                    }
+                    return true
+                }
+                // movimentos para frente e trás
+                if((start + 8 * i) == end) {
+                    for(var j = 1; j < i; j++) {
+                        if(document.querySelector(`[cell-id="${(start + 8 * j)}"]`)?.firstChild) {
+                           return false
+                        }
+                    }
+                    return true
+                }
+                if((start - 8 * i) == end) {
+                    for(var j = 1; j < i; j++) {
+                        if(document.querySelector(`[cell-id="${(start - 8 * j)}"]`)?.firstChild) {
+                           return false
+                        }
+                    }
+                    return true
+                }
+            }
+
+            break
+
+        }
 
     }
 
