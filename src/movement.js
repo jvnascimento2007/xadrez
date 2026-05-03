@@ -1,33 +1,71 @@
-// verifica se a jogada em uma posição é válida
+/*
+    jv, 3 de maio de 2026
+    
+    Essa é a parte mais complexa do código, então decidi deixar bem documentada.
+    Já sei que se não tive documentação disso, vai ser um grande esforço para
+    qualquer um, inclusive eu mesmo que escrevi o código, entender o que acontece aqui.
+
+    function checkValid(start, end, piece) {
+
+        É a única função aqui que engloba as checagens de valides de movimento.
+        
+        Parametros:
+            start - é o indice da posição onde a peça está, para calcular o tipo de movimento
+            end - é o indice da posição para a onde a peça será movida, se válido
+            piece - é o nome da peça, usado para escolher quais regras vão ser verificadas
+
+        Para entender como os dois primeiros parametros são utilizados precisamos saber
+        como os indices das posições do tabuleiro aqui funcionam.
+
+        Para fazer as posições do tabuleiro de xadrez usei uma array unidimensional, ou seja,
+        o indice vai de 0 até 63. Mesmo sendo um tabuleiro de duas dimensões, podemos representar
+        uma lista unidimensional de 64 itens em um tabuleiro 8 por 8 com HTML e CSS.
+
+        Então, aqui para calcular o movimento das peças, é feito assim:
+        Somar ou subtrair o parametro start, por 1 ou 8 ou 16, e ver se é igual ao indice salvo
+        no parametro end. Daí conseguimos ver se é um movimento válido ou não.
+
+        Exemplos:
+
+            Movimento para uma casa a direita -> (start + 1) 
+            Movimento para uma casa a esquerda -> (start - 1)
+            Movimento para uma casa acima/frente -> (start + 8)
+            Movimento para duas casas acima/frente -> (start + 16)
+            Movimento para n casas acima/frente -> (start + 8 * n)
+
+        Aí se segue essa lógica para casas abaixo, nas diagonais e etc.
+    }
+*/
+
 export function checkValid(start, end, piece) {
     // seleciona as regras de acordo com a peça
     switch(piece) {
-        // as regras do peão
-        case "pawn": {
+        case "pawn": { // as regras do peão
 
-            // diz quais são as posições iniciais dos peões
+            // lista das posições iniciais dos peões
             const startPositions = [8,9,10,11,12,13,14,15]
 
-            // se começa em uma posição inicial e a jogada é para duas casas a frente
+            // se movimento começa em uma posição incial e vai duas casas pra frente
             if(startPositions.includes(start) && (start + 16) == end) {
-                return true
+                return true // movimento válido
             }
 
-            // se for uma jogada de tomada de peça
+            // constante recebe verdadeiro ou false se movimento é para uma casa com peça
             const endHasPiece = document.querySelector(`[cell-id="${end}"]`).firstChild?.classList.contains('piece')
 
-            // se a jogada é para uma casa a frente e não é tomada de peça
+            // se movimento é para frente e não há uma peça
             if((start + 8) == end && !endHasPiece) {
-                return true
+                return true // movimento válido
             }
 
+            // se há uma peça, então
             if(endHasPiece) {
-                // se a posição final for a diagonal esquerda
+                // se movimento é para frente na diagonal esquerda
                 if((start + 8) - 1 == end) {
-                    return true
-                } // se a posição final for a diagonal direita
+                    return true // movimento válido
+                } // se movimento é para frente na diagonal direita 
                 if((start + 8) + 1 == end) {
-                    return true
+                    return true // movimento válido
                 }
             }
 
@@ -36,21 +74,21 @@ export function checkValid(start, end, piece) {
         }
         case "knight": { // regras de movimento do cavalo
             
-            // movimento para frente
+            // se movimento em L para frente a direita ou esquerda
             if((start + 16) + 1 == end || (start + 16) - 1 == end) {
-                return true
+                return true // movimento válido
             }
-            // movimento para trás
+            // se movimento em L para trás a direita ou esquerda
             if((start - 16) + 1 == end || (start - 16) - 1 == end) {
-                return true
+                return true // movimento válido
             }
-            // movimento para esquerda
+            // se movimento em L para direita superior ou inferior
             if((start + 8) + 2 == end || (start - 8) + 2 == end) {
-                return true
+                return true // movimento válido
             }
-            // movimento para direita
+            // se movimento em L para esquerda superior ou inferior
             if((start + 8) - 2 == end || (start - 8) - 2 == end) {
-                return true
+                return true // movimento válido
             }
 
             break
@@ -58,49 +96,64 @@ export function checkValid(start, end, piece) {
         }
         case "bishop": { // regras de movimento do bispo
 
-            // movimentos diagonais de uma casa
+            // se movimento é para UMA casa diagonal superior direita ou esquerda
             if((start + 8) + 1 == end || (start + 8) - 1 == end) {
-                return true
+                return true // movimento válido
             }
+            // se movimento é para UMA casa diagonal inferior direita ou esquerda
             if((start - 8) + 1 == end || (start - 8) - 1 == end) {
-                return true
+                return true // movimento válido
             }
 
-            // movimentos diagonais de duas casas ou mais
+            // para cada movimento com número i de casas (com i começando em 2) até i ser igual a 8
             for(var i = 2; i <= 8; i++) {
-                // movimentos para frente diagonal
+                // se movimento é para casa na diagonal superior dereita com número i de distância
                 if((start + 8 * i) + i == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa diagonal superior direita j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start + 8 * j) + j}"]`)?.firstChild) {
-                           return false 
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
+                // se movimento é para casa na diagonal superior esquerda com número i de distância
                 if((start + 8 * i) - i == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa diagonal superior direita j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start + 8 * j) - j}"]`)?.firstChild) {
-                           return false
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
-                // movimentos para trás diagonal
+                // se movimento é para casa na diagonal inferior direita com número i de distância
                 if((start - 8 * i) + i == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa diagonal inferior direita j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start - 8 * j) + j}"]`)?.firstChild) {
-                           return false
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
+                // se movimento é para casa na diagonal inferior esquerda com número i de distância
                 if((start - 8 * i) - i == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa diagonal inferior esquerda j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start - 8 * j) - j}"]`)?.firstChild) {
-                           return false
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
             }
 
@@ -109,168 +162,215 @@ export function checkValid(start, end, piece) {
         }
         case "rook": { // regras de movimento da torre
 
-            // movimentos simples de uma só casa
+            // se movimento é para UMA casa a direita ou a esquerda
             if((start + 1) == end || (start - 1) == end) {
-                return true
+                return true // movimento válido
             }
+            // se movimento é para UMA casa acima ou abaixo
             if((start + 8) == end || (start - 8) == end) {
-                return true
+                return true // movimento válido
             }
 
-            // movimentos de duas casa ou mais
+            // para cada movimento com número i de casas (com i começando em 2) até i ser igual a 8
             for(var i = 2; i <= 8; i++) {
-                // movimentos para os lados
+                // se movimento é para casa a direita com número i de distância
                 if((start + i) == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa a direita j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start + j)}"]`)?.firstChild) {
-                           return false
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
+                // se movimento é para casa a esquerda com número i de distância
                 if((start - i) == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa a esquerda j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start - j)}"]`)?.firstChild) {
-                           return false
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
-                // movimentos para frente e trás
+                // se movimento é para casa acima com número i de distância
                 if((start + 8 * i) == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa acima j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start + 8 * j)}"]`)?.firstChild) {
-                           return false
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
+                // se movimento é para casa abaixo com número i de distância
                 if((start - 8 * i) == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa abaixo j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start - 8 * j)}"]`)?.firstChild) {
-                           return false
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
             }
 
             break
 
         }
-        case "queen": {
+        case "queen": { // regras de movimento da rainha
 
-            // movimentos diagonais de uma casa do bispo
+            // se movimento é para UMA casa diagonal superior direita ou esquerda
             if((start + 8) + 1 == end || (start + 8) - 1 == end) {
-                return true
+                return true // movimento válido
             }
+            // se movimento é para UMA casa diagonal inferior direita ou esquerda
             if((start - 8) + 1 == end || (start - 8) - 1 == end) {
-                return true
+                return true // movimento válido
             }
 
-            // movimentos simples de uma só casa da torre
+            // se movimento é para UMA casa a direita ou a esquerda
             if((start + 1) == end || (start - 1) == end) {
-                return true
+                return true // movimento válido
             }
+            // se movimento é para UMA casa acima ou abaixo
             if((start + 8) == end || (start - 8) == end) {
-                return true
+                return true // movimento válido
             }
 
-            // movimentos diagonais de duas casas ou mais do bispo
+            // para cada movimento com número i de casas (com i começando em 2) até i ser igual a 8
             for(var i = 2; i <= 8; i++) {
-                // movimentos para frente diagonal
+                // se movimento é para casa na diagonal superior dereita com número i de distância
                 if((start + 8 * i) + i == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa diagonal superior direita j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start + 8 * j) + j}"]`)?.firstChild) {
-                           return false 
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
+                // se movimento é para casa na diagonal superior esquerda com número i de distância
                 if((start + 8 * i) - i == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa diagonal superior direita j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start + 8 * j) - j}"]`)?.firstChild) {
-                           return false
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
-                // movimentos para trás diagonal
+                // se movimento é para casa na diagonal inferior direita com número i de distância
                 if((start - 8 * i) + i == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa diagonal inferior direita j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start - 8 * j) + j}"]`)?.firstChild) {
-                           return false
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
+                // se movimento é para casa na diagonal inferior esquerda com número i de distância
                 if((start - 8 * i) - i == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa diagonal inferior esquerda j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start - 8 * j) - j}"]`)?.firstChild) {
-                           return false
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
             }
 
-            // movimentos de duas casa ou mais da torre
+            // para cada movimento com número i de casas (com i começando em 2) até i ser igual a 8
             for(var i = 2; i <= 8; i++) {
-                // movimentos para os lados
+                // se movimento é para casa a direita com número i de distância
                 if((start + i) == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa a direita j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start + j)}"]`)?.firstChild) {
-                           return false
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
+                // se movimento é para casa a esquerda com número i de distância
                 if((start - i) == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa a esquerda j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start - j)}"]`)?.firstChild) {
-                           return false
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
-                // movimentos para frente e trás
+                // se movimento é para casa acima com número i de distância
                 if((start + 8 * i) == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa acima j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start + 8 * j)}"]`)?.firstChild) {
-                           return false
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
+                // se movimento é para casa abaixo com número i de distância
                 if((start - 8 * i) == end) {
+                    // para cada casa número j anterior a i
                     for(var j = 1; j < i; j++) {
+                        // se a casa abaixo j possui alguma peça
                         if(document.querySelector(`[cell-id="${(start - 8 * j)}"]`)?.firstChild) {
-                           return false
+                           return false // então movimento inválido
                         }
                     }
-                    return true
+                    // se não houver nenhuma peça no caminho
+                    return true // movimento válido
                 }
             }
 
             break
 
         }
-        case "king": {
+        case "king": { // regras de movimento do rei
 
-            // movimentos diagonais de uma casa do bispo
+            // se movimento é para UMA casa diagonal superior direita ou esquerda
             if((start + 8) + 1 == end || (start + 8) - 1 == end) {
-                return true
+                return true // movimento válido
             }
+            // se movimento é para UMA casa diagonal inferior direita ou esquerda
             if((start - 8) + 1 == end || (start - 8) - 1 == end) {
-                return true
+                return true // movimento válido
             }
 
-            // movimentos simples de uma só casa da torre
+            // se movimento é para UMA casa a direita ou a esquerda
             if((start + 1) == end || (start - 1) == end) {
-                return true
+                return true // movimento válido
             }
+            // se movimento é para UMA casa acima ou abaixo
             if((start + 8) == end || (start - 8) == end) {
-                return true
+                return true // movimento válido
             }
             
             break
