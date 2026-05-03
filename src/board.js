@@ -7,6 +7,7 @@ import {cellDragStart, cellDragOver, cellDragDrop} from './dragAndDrop'
 // elementos html
 const chessBoard = document.getElementById('chess')
 const turnSpan = document.getElementById('turn')
+const infoDiv = document.getElementById('info')
 
 // monta o tabuleiro do jogo
 var board = [
@@ -119,4 +120,43 @@ function revertIds() {
     })
 }
 
-export {createBoard, changeTurn, loadAllCells}
+// desativa funcionalidade de pegar e soltar peças
+function unableDraggable() {
+
+    // passa por todas as celulas e desabilita o atributo draggable de cada peça
+    const cells = document.getElementsByClassName('cell')
+
+    Array.from(cells).forEach((cell) => {
+
+        cell.firstChild?.setAttribute('draggable', false)
+
+    })
+
+}
+
+// checa condições de vítoria
+function checkForWins() {
+    // pega todos os reis do tabuleiro
+    const kings = Array.from(document.querySelectorAll('#king'))
+    
+    // verifica se está faltando o rei branco
+    if(!kings.some(king => king.firstChild.classList.contains('white'))) {
+    
+        // se sim, então vítoria as pretas
+        infoDiv.innerHTML = "<h2>As Pretas venceram!</h2>"
+        unableDraggable() // desabilita o pegar e soltar das peças
+
+    }
+
+    // verifica se está faltando o rei preto
+    if(!kings.some(king => king.firstChild.classList.contains('black'))) {
+
+        // se sim, então vítoria as brancas
+        infoDiv.innerHTML = "<h2>As Brancas venceram!</h2>"
+        unableDraggable() // desabilita o pegar e soltar das peças
+
+    }
+
+}
+
+export {createBoard, changeTurn, loadAllCells, checkForWins}

@@ -1,7 +1,7 @@
 // regras de movimentos
 import { checkValid } from './movement'
 
-import { changeTurn, turn } from './board'
+import { changeTurn, checkForWins, turn } from './board'
 
 var dragStartCell
 var draggedPiece
@@ -72,6 +72,7 @@ function cellDragDrop(event) {
 
         }
 
+        checkForWins() // checa se há vítoria
         changeTurn() // muda o turno
     
     }
